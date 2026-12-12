@@ -1,44 +1,59 @@
-# 姜饼村 · Gingerbread Village
+# 姜饼村 · 糖霜橱窗里的平安夜
 
-一个圣诞雪夜里的姜饼村：月亮、雪地、四栋小屋和一棵大圣诞树，点一下就开始接糖果。
+《姜饼村》的 3D 升级版：一座放在圣诞橱窗里的姜饼小村。驾着雪橇在村子里逛，给每户人家送礼物、解冰湖灯谜、看日历倒数，最后在平安夜的大树下点亮整个村子。
 
-Built with **Factory Workstreams** for *12 Days of Guildmas* (Stop O) — several agents planned and built the scene in parallel, then integrated it into one seamless scene.
+原版（Stop O 使用的版本）一字未改，完整保留在 [`classic/`](classic/)，新版首页右上角菜单里也有「旧版」入口。
 
-## 打开方式 / Run it
+## 怎么玩
 
-用浏览器直接打开 `index.html` 即可：不用安装依赖、不用构建、不用联网。
+- **在线试玩（无需安装）**：<https://raw.githack.com/cjgm360-a11y/gingerbread-village/christmas-upgrade/index.html>
+- **离线**：下载仓库，双击根目录的 `index.html`（单文件，已内联全部代码和资源，约 790 KB）。
+- 推荐桌面 Chrome / Edge；手机浏览器也可以玩（竖屏、横屏都支持）。
 
-Open `index.html` in any browser. No build step, no dependencies, works offline.
+| 操作 | 键盘鼠标 | 手机 |
+| --- | --- | --- |
+| 推雪橇 / 转向 | W / A D 或方向键 | 左半屏拖动 |
+| 看四周 | 拖动鼠标 | 右半屏滑动 |
+| 互动 | E | 「互动」按钮 |
+| 跳跃 / 投递（速递中） | 空格 / E | 屏幕按钮 |
+| 拍明信片 | P 或 📷 | 📷 |
 
-## 玩法 / How to play
+## 玩法
 
-- **点击画面开始**：驾着雪橇接住掉落的糖果与礼物，点亮小镇。
-- **移动鼠标 / 手指**控制雪橇，也可以用 **← →** 或 **A / D**。
-- 有得分和三颗心，结束后可以点 **再玩一次**（或按空格 / 回车）。
+1. **雪橇速递**（核心，来自原版）：从山顶邮局出发，沿雪道接住礼物，滑过人家门口时投进烟囱。送到的人家窗户会一直亮着。送达 3 户点亮「速递之灯」。可反复刷分。
+2. **冰湖灯谜**：把灯笼推到冰面的洞口，灯笼会一直滑到撞上障碍为止。8 道关卡 + 每天一道新的「今日灯谜」（按日期生成，保证有解）。解开 3 道点亮「冰湖之灯」，解开的关卡还会点亮雪道上的彩门（速递时穿过加速）。
+3. **平安夜庆典**：两盏愿望之灯都亮后回到广场大树下。愿望之灯飞上树顶、钟楼合唱、一道光从大树扩散，先点亮你送过礼物的人家、再点亮你滑过的雪橇印，然后极光、烟花、天灯，最后镜头拉出橱窗。结束后可以「再看一遍」。
+4. **降临日历**（广场边的木柜或右上角 📅）：今天日期、月历、倒数到圣诞（精确到秒）、每天一段小故事和一个村里的小惊喜（下雪、极光、流星、天灯……）。第一次打开就是平安夜也能直接玩；圣诞之后显示「圣诞已过 N 天」并倒数到明年。
 
-## 构建过程 / How it was built
+## 存档与隐私
 
-在 **Factory Workstreams** 中创建了名为 `gingerbread village` 的 workstream，由 orchestrator 拆任务、agent 实现，orchestrator 与 agents 均使用 **Opus 5.5**：
+- 进度自动保存在本机浏览器（localStorage `gingerbread-village:v2`）：亮灯的人家、最高分、灯谜、雪橇印、位置、设置。
+- 日历便笺单独保存（`gingerbread-village:notes`），**只在这台设备上**，不会出现在明信片、存档导出、截图或仓库里。菜单里的「重置游戏进度」也不会删除便笺。
 
-- **TASK-1**：搭建圣诞姜饼村场景——画面、动效与初版互动；
-- **TASK-2**：把互动升级为场景内的小游戏"驾雪橇接糖果与礼物"，分数逐档点亮小屋，最终触发圣诞树亮灯与极光。
+## 开发
 
-过程截图如下（本机路径与机器名已打码）：
+```bash
+npm install
+npm run dev      # 本地开发 http://localhost:5173
+npm test         # 日历与灯谜逻辑单元测试
+npm run build    # 生成根目录单文件 index.html
+```
 
-**Workstream 任务列表与 orchestrator 对话**
+调试参数：`?date=2026-12-24T21:00` 模拟日期，`?reset=1` 清空进度（保留便笺），`?q=high|medium|low` 画质。
 
-![Workstream 任务与对话](evidence/workstream-tasks.png)
+技术：three.js + Vite（单文件打包），程序化生成的几何、贴图与 WebAudio 音乐盒，无外部资源请求。
 
-**运行设置：本机运行，orchestrator 与 agents 均为 Opus 5.5**
+## 截图与视频
 
-![模型与运行设置](evidence/workstream-models.png)
+- 实机录屏（约 80 秒，含探索、灯谜、速递、庆典，庆典部分 2.5 倍速）：[docs/gameplay.mp4](docs/gameplay.mp4)
+- 截图：[docs/screenshots/](docs/screenshots/)
 
-**TASK-2：从"点亮小屋"迭代为接糖果小游戏**
+![标题](docs/screenshots/01-title.png)
+![速递](docs/screenshots/03-sled-run.png)
+![庆典](docs/screenshots/08-finale-wave.png)
 
-![玩法迭代对话](evidence/workstream-game-task.png)
+## 已知限制
 
-## 文件 / Files
-
-- `index.html`：页面结构
-- `style.css`：界面样式
-- `village.js`：Canvas 场景、动画与游戏逻辑
+- 测试环境：Windows 10、Edge（Playwright 无头模式，Intel 核显）桌面 1280×720 与手机 390×844 模拟。未在真实 iOS / Android 设备上测试。
+- 核显 / 手机上会自动降低分辨率和特效以保持流畅；很老的设备可在菜单里选「低」画质。
+- 原计划的「糖霜工坊」小游戏为保证完成度已删去。

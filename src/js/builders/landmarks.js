@@ -268,8 +268,9 @@ export function buildBakery(spec) {
 
 export function startGate() {
   const b = new Bucket();
-  for (const s of [-1, 1]) candyCane(b, s * 5.2, 0, 0, 5.2, s < 0 ? Math.PI : 0, 0.18);
-  b.add('glaze.red', roundedBoxGeo(9.2, 1.1, 0.25, 0.1), mat4(0, 4.6, 0));
-  icingLine(b, [V(-4.6, 4.05, 0.15), V(4.6, 4.05, 0.15), V(4.6, 5.15, 0.15), V(-4.6, 5.15, 0.15)], 0.06, { closed: true, smooth: false });
+  for (const s of [-1, 1]) candyCane(b, s * 5.2, 0, 0, 4.2, s < 0 ? Math.PI : 0, 0.18);
+  // low enough that the chase camera rides over it rather than through it
+  b.add('glaze.red', roundedBoxGeo(9.2, 1.1, 0.25, 0.1), mat4(0, 3.6, 0));
+  icingLine(b, [V(-4.6, 3.05, 0.15), V(4.6, 3.05, 0.15), V(4.6, 4.15, 0.15), V(-4.6, 4.15, 0.15)], 0.06, { closed: true, smooth: false });
   return b;
 }

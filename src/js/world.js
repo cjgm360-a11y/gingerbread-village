@@ -89,7 +89,7 @@ export class World {
     this.treeLight = new THREE.PointLight('#ffb36b', 0, 46, 1.4);
     this.treeLight.position.set(TREE.x, 9, TREE.z);
     s.add(this.treeLight);
-    this.bakeryLight = new THREE.PointLight('#ffb36b', 26, 22, 1.5);
+    this.bakeryLight = new THREE.PointLight('#ffb36b', 16, 22, 1.5);
     s.add(this.bakeryLight);
   }
 
@@ -216,7 +216,8 @@ export class World {
     const gate = startGate();
     this.static.merge(gate, mat4(f.x, f.y, f.z, 0, Math.atan2(f.tx, f.tz)));
     const gs = signMesh('雪橇速递 · 起点', 8.6, { w: 1024, h: 120, size: 78, bg: '#c8403a', fg: '#fffaf2', border: '#fffaf2', glow: 0.5 });
-    gs.position.set(f.x, f.y + 4.6, f.z); gs.rotation.y = Math.atan2(f.tx, f.tz) + Math.PI; gs.translateZ(0.16); s.add(gs);
+    this.cameraLifts = [{ x: f.x, z: f.z, y: f.y + 5.6, r: 7 }];
+    gs.position.set(f.x, f.y + 3.6, f.z); gs.rotation.y = Math.atan2(f.tx, f.tz) + Math.PI; gs.translateZ(0.16); s.add(gs);
     this.colliders.push({ type: 'circle', x: f.x + f.nx * 5.2, z: f.z + f.nz * 5.2, r: 0.5, tag: 'post' }, { type: 'circle', x: f.x - f.nx * 5.2, z: f.z - f.nz * 5.2, r: 0.5, tag: 'post' });
 
     // bakery

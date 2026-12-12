@@ -1,8 +1,18 @@
 import * as THREE from 'three';
 import { groundHeight } from './terrain.js';
 import { clamp, damp, dampAngle, easeInOut, lerp } from './util.js';
+import { TREE } from './layout.js';
 
 const V = () => new THREE.Vector3();
+const TREE_CLEAR = 11;
+// The follow camera swings behind the sled, which near the plaza can put it inside the tree.
+function clearTree(p) {
+  const dx = p.x - TREE.x, dz = p.z - TREE.z, d = Math.hypot(dx, dz);
+  if (d >= TREE_CLEAR) return;
+  const k = TREE_CLEAR / Math.max(d, 0.01);
+  p.x = TREE.x + dx * k; p.z = TREE.z + dz * k;
+  p.y = Math.max(p.y, groundHeight(p.x, p.z) + 6);
+}
 
 export class CameraRig {
   constructor(camera) {
@@ -40,12 +50,19 @@ export class CameraRig {
     const p = V().set(Math.sin(y) * Math.cos(pitch), Math.sin(pitch), Math.cos(y) * Math.cos(pitch)).multiplyScalar(this.dist).add(look);
     const gh = groundHeight(p.x, p.z) + 1.4;
     if (p.y < gh) p.y = gh;
+    clearTree(p);
+    // ride over low arches (the start gate banner) instead of through them
+    if (this.liftsFn) for (const L of this.liftsFn()) {
+      const d = Math.hypot(p.x - L.x, p.z - L.z);
+      if (d < L.r && p.y < L.y) p.y = lerp(p.y, L.y, 1 - clamp((d - L.r * 0.35) / (L.r * 0.65), 0, 1));
+    }
     if (snap) { this.pos.copy(p); this.look.copy(look); }
     else {
       const k = 1 - Math.exp(-(run ? 7 : 5) * dt);
       this.pos.lerp(p, k); this.look.lerp(look, 1 - Math.exp(-10 * dt));
       const gh2 = groundHeight(this.pos.x, this.pos.z) + 1.2;
       if (this.pos.y < gh2) this.pos.y = gh2;
+      clearTree(this.pos);
     }
     const fov = this.fovBase + (this.camera.aspect < 1 ? 14 : 0) + clamp(spd - 8, 0, 26) * (run ? 0.55 : 0.3);
     this.camera.fov = snap ? fov : damp(this.camera.fov, fov, 3, dt);

@@ -29,6 +29,8 @@ export class GlowField {
         void main() {
           vUv = uv; vCol = aCol;
           vec4 mv = modelViewMatrix * vec4(aPos, 1.0);
+          // haloes right in front of the lens would wash out the whole frame
+          vCol.a *= smoothstep(2.0, 10.0, -mv.z);
           float s = aSize * (aCol.a > 0.001 ? 1.0 : 0.0);
           mv.xy += position.xy * s;
           mv.z += min(s * 0.5, -mv.z * 0.5);

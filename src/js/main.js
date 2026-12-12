@@ -72,6 +72,7 @@ async function boot() {
   world.scene.add(sledObj);
   const sled = new Sled(sledObj, world.colliders);
   const rig = new CameraRig(camera);
+rig.liftsFn = () => world.cameraLifts || [];
   const input = new Input(canvas, rig);
   const audio = new Audio();
   audio.enabled = save.settings.sound;
@@ -399,7 +400,9 @@ async function boot() {
     world.update(dt, t, camera, focus);
     world.extraFlash = Math.max(0, (world.extraFlash || 0) - dt * 2);
     post.grade.uniforms.uWarm.value = damp(post.grade.uniforms.uWarm.value, world.festival * 0.6 + (world.extraFlash || 0), 2, dt);
-    post.bloom.strength = 0.75 + (world.extraFlash || 0) * 0.5;
+    // the tree's bulbs are dense emissive; up close full bloom turns the whole frame white
+    const treeNear = clamp((Math.hypot(camera.position.x - TREE.x, camera.position.z - TREE.z) - 9) / 14, 0, 1);
+    post.bloom.strength = 0.75 * (0.4 + 0.6 * treeNear) + (world.extraFlash || 0) * 0.5;
     post.setTilt(G.mode === 'title' || G.mode === 'finale' ? 2.6 : G.mode === 'ice' ? 1.6 : 1.4, 0.52, G.mode === 'run' ? 0.26 : 0.2);
     post.render(dt);
     if (photoPending) { photoPending = false; const shot = renderer.domElement.toDataURL('image/jpeg', 0.92); ui.flash(0.9, 140); audio.play('door'); showPostcard(shot); }
